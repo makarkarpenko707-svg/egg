@@ -5,17 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Egg Jump Demo</title>
 <style>
-  :root {
-    --bg: #080d17;
-    --panel: rgba(15, 23, 38, 0.88);
-    --panel-border: rgba(255, 255, 255, 0.14);
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --accent: #f59e0b;
-    --accent-2: #38bdf8;
-    --ok: #22c55e;
-    --danger: #ef4444;
-  }
   * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
@@ -25,8 +14,8 @@
     padding: 0;
     width: 100%;
     height: 100%;
-    background: var(--bg);
-    color: var(--text);
+    background: #080d17;
+    color: #f8fafc;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     overflow: hidden;
     user-select: none;
@@ -44,6 +33,10 @@
     display: block;
     width: 100%;
     height: 100%;
+  }
+  #game-canvas {
+    position: relative;
+    z-index: 1;
     touch-action: none;
   }
   .hud {
@@ -51,7 +44,7 @@
     top: 10px;
     left: 10px;
     right: 10px;
-    z-index: 10;
+    z-index: 15;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -70,14 +63,14 @@
     align-items: center;
   }
   .pill {
-    background: rgba(12, 18, 32, 0.78);
+    background: rgba(12, 18, 32, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 999px;
     padding: 5px 11px;
     font-size: 12px;
     font-weight: 700;
     line-height: 1.2;
-    color: var(--text);
+    color: #f8fafc;
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -87,9 +80,9 @@
     cursor: pointer;
     touch-action: manipulation;
   }
-  .pill.btn:hover {
-    background: rgba(24, 35, 58, 0.92);
-    border-color: rgba(255, 255, 255, 0.34);
+  .pill.btn:active {
+    transform: scale(0.97);
+    background: rgba(30, 41, 59, 0.95);
   }
   .sound-btn {
     pointer-events: auto;
@@ -97,8 +90,8 @@
     height: 36px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(12, 18, 32, 0.78);
-    color: var(--text);
+    background: rgba(12, 18, 32, 0.82);
+    color: #f8fafc;
     font-size: 15px;
     display: inline-flex;
     align-items: center;
@@ -110,7 +103,7 @@
     position: absolute;
     right: 10px;
     top: 23%;
-    z-index: 9;
+    z-index: 12;
     pointer-events: none;
     display: flex;
     flex-direction: column;
@@ -118,7 +111,7 @@
     gap: 6px;
   }
   .meter-tag {
-    background: rgba(12, 18, 32, 0.78);
+    background: rgba(12, 18, 32, 0.8);
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 9px;
     padding: 4px 7px;
@@ -148,16 +141,18 @@
   .overlay {
     position: absolute;
     inset: 0;
-    z-index: 20;
+    z-index: 25;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     padding: 78px 18px 24px;
     background: rgba(7, 11, 20, 0.46);
+    pointer-events: auto;
   }
   .overlay.hidden {
     display: none;
+    pointer-events: none;
   }
   .menu-panel {
     width: 100%;
@@ -165,6 +160,8 @@
     display: flex;
     flex-direction: column;
     gap: 11px;
+    position: relative;
+    z-index: 26;
   }
   .brand-row {
     display: flex;
@@ -188,7 +185,7 @@
   .nick-box {
     display: flex;
     gap: 8px;
-    background: rgba(15, 23, 38, 0.9);
+    background: rgba(15, 23, 38, 0.92);
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 14px;
     padding: 6px;
@@ -198,16 +195,18 @@
     min-width: 0;
     background: transparent;
     border: none;
-    color: var(--text);
+    color: #f8fafc;
     font-size: 15px;
     font-weight: 600;
     padding: 6px 10px;
     outline: none;
+    user-select: text;
+    -webkit-user-select: text;
     touch-action: manipulation;
   }
   .btn-ok {
     border: 1px solid rgba(56, 189, 248, 0.55);
-    background: rgba(2, 132, 199, 0.35);
+    background: rgba(2, 132, 199, 0.42);
     color: #e0f2fe;
     border-radius: 10px;
     padding: 8px 14px;
@@ -244,24 +243,28 @@
   .drawer {
     position: absolute;
     inset: 0;
-    z-index: 30;
-    background: rgba(7, 11, 20, 0.9);
+    z-index: 40;
+    background: rgba(7, 11, 20, 0.92);
     display: flex;
     flex-direction: column;
     justify-content: center;
     padding: 18px;
+    pointer-events: auto;
   }
   .drawer.hidden {
     display: none;
+    pointer-events: none;
   }
   .drawer-card {
-    background: var(--panel);
-    border: 1px solid var(--panel-border);
+    background: rgba(15, 23, 38, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 18px;
     padding: 14px;
     display: flex;
     flex-direction: column;
     gap: 12px;
+    position: relative;
+    z-index: 41;
   }
   .drawer-head {
     display: flex;
@@ -284,8 +287,8 @@
     gap: 8px;
   }
   .card-item {
-    background: rgba(30, 41, 59, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 12px;
     padding: 8px 6px;
     text-align: center;
@@ -295,30 +298,30 @@
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    color: var(--text);
+    color: #f8fafc;
   }
   .card-item.selected {
-    border-color: var(--accent);
-    background: rgba(245, 158, 11, 0.16);
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.18);
   }
   .card-item canvas {
     width: 34px;
     height: 42px;
   }
   .mini-btn {
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(30, 41, 59, 0.85);
-    color: var(--text);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(30, 41, 59, 0.9);
+    color: #f8fafc;
     border-radius: 10px;
-    padding: 6px 11px;
+    padding: 6px 12px;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     touch-action: manipulation;
   }
   .end-box {
-    background: var(--panel);
-    border: 1px solid var(--panel-border);
+    background: rgba(15, 23, 38, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 18px;
     padding: 18px;
     text-align: center;
@@ -333,208 +336,11 @@
     <div class="hud-col">
       <div class="hud-row">
         <div class="pill" id="hud-progress">0 м (0.00 км) • Ур.1</div>
-        <button class="pill btn" id="btn-menu">☰ Меню</button>
+        <button type="button" class="pill btn" id="btn-menu">☰ Меню</button>
       </div>
       <div class="hud-row">
         <div class="pill" id="hud-best">Рекорд: 11 м</div>
         <div class="pill" id="hud-fps">60 FPS</div>
       </div>
       <div class="hud-row">
-        <div class="pill" id="hud-zone">🕯️ Осветлённая пещера</div>
-      </div>
-    </div>
-    <button class="sound-btn" id="btn-sound" title="Звук">🔊</button>
-  </div>
-
-  <div id="side-meter">
-    <div class="meter-tag" id="hud-left-km">Осталось<br>3.00 км</div>
-    <div class="meter-track">
-      <div class="meter-fill" id="hud-meter-fill"></div>
-    </div>
-    <div class="meter-tag">Цель<br>3 км</div>
-  </div>
-
-  <div class="overlay" id="menu-overlay">
-    <div class="menu-panel">
-      <div class="brand-row">
-        <canvas id="menu-egg-canvas"></canvas>
-        <h1 class="brand-title">Egg Jump</h1>
-      </div>
-
-      <div class="nick-box">
-        <input type="text" id="nick-input" maxlength="16" placeholder="Никнейм">
-        <button class="btn-ok" id="btn-nick-ok">ОК</button>
-      </div>
-
-      <button class="mode-btn mode-green" id="btn-levels">Уровни (6)</button>
-      <button class="mode-btn mode-amber" id="btn-classic">Классическая игра (0)</button>
-      <button class="mode-btn mode-blue" id="btn-skins">Скины (12)</button>
-    </div>
-  </div>
-
-  <div class="drawer hidden" id="levels-drawer">
-    <div class="drawer-card">
-      <div class="drawer-head">
-        <h2>Уровни (6)</h2>
-        <button class="mini-btn" data-close="levels-drawer">Закрыть</button>
-      </div>
-      <div class="lvl-grid" id="levels-list"></div>
-    </div>
-  </div>
-
-  <div class="drawer hidden" id="skins-drawer">
-    <div class="drawer-card">
-      <div class="drawer-head">
-        <h2>Скины яйца (12)</h2>
-        <button class="mini-btn" data-close="skins-drawer">Закрыть</button>
-      </div>
-      <div class="skin-grid" id="skins-list"></div>
-    </div>
-  </div>
-
-  <div class="drawer hidden" id="end-drawer">
-    <div class="end-box">
-      <h2 id="end-title" style="margin: 0 0 6px; font-size: 18px;">Попытка завершена</h2>
-      <p id="end-summary" style="margin: 0 0 14px; font-size: 13px; color: #cbd5e1;"></p>
-      <div style="display: flex; gap: 8px; justify-content: center;">
-        <button class="mini-btn" id="btn-retry" style="background: #f59e0b; color: #090d16; border: none;">Снова</button>
-        <button class="mini-btn" id="btn-end-menu">В меню</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-(() => {
-  const STORE = {
-    nick: 'egg_demo_nick_v1',
-    best: 'egg_classic_best',
-    skin: 'egg_demo_skin_v1',
-    sound: 'egg_demo_sound_v1'
-  };
-
-  const SKINS = [
-    { id: 0, name: 'Классика', top: '#fff7ed', mid: '#e8b982', bot: '#b9773a', spots: true },
-    { id: 1, name: 'Небо', top: '#e0f2fe', mid: '#38bdf8', bot: '#0369a1', spots: false },
-    { id: 2, name: 'Закат', top: '#ffedd5', mid: '#fb923c', bot: '#c2410c', spots: true },
-    { id: 3, name: 'Изумруд', top: '#dcfce7', mid: '#22c55e', bot: '#15803d', spots: false },
-    { id: 4, name: 'Неон', top: '#fae8ff', mid: '#d946ef', bot: '#7e22ce', spots: true },
-    { id: 5, name: 'Золото', top: '#fef9c3', mid: '#eab308', bot: '#a16207', spots: false },
-    { id: 6, name: 'Ягода', top: '#ffe4e6', mid: '#f43f5e', bot: '#9f1239', spots: true },
-    { id: 7, name: 'Космос', top: '#c7d2fe', mid: '#4f46e5', bot: '#1e1b4b', spots: false },
-    { id: 8, name: 'Мята', top: '#ccfbf1', mid: '#14b8a6', bot: '#0f766e', spots: true },
-    { id: 9, name: 'Лава', top: '#fee2e2', mid: '#ef4444', bot: '#7f1d1d', spots: true },
-    { id: 10, name: 'Карамель', top: '#fef3c7', mid: '#d97706', bot: '#78350f', spots: false },
-    { id: 11, name: 'Лёд', top: '#f0f9ff', mid: '#7dd3fc', bot: '#0369a1', spots: false }
-  ];
-
-  const LEVELS = [
-    { id: 1, title: 'Пещера', goalM: 120, grav: 1180 },
-    { id: 2, title: 'Холмы', goalM: 250, grav: 1230 },
-    { id: 3, title: 'Облака', goalM: 450, grav: 1280 },
-    { id: 4, title: 'Стратосфера', goalM: 700, grav: 1320 },
-    { id: 5, title: 'Орбита', goalM: 1200, grav: 1360 },
-    { id: 6, title: 'Галактика', goalM: 3000, grav: 1400 }
-  ];
-
-  let playerNick = (localStorage.getItem(STORE.nick) || 'Саня').trim() || 'Саня';
-  let bestMeters = Number(localStorage.getItem(STORE.best) || '11') || 11;
-  let currentSkin = Number(localStorage.getItem(STORE.skin) || '0') || 0;
-  let soundOn = localStorage.getItem(STORE.sound) !== 'false';
-
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  let audioCtx = null;
-
-  function playBeep(f1, f2, dur = 0.1, type = 'triangle', vol = 0.08) {
-    if (!soundOn || !AudioCtx) return;
-    try {
-      if (!audioCtx) audioCtx = new AudioCtx();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(f1, now);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(45, f2), now + dur);
-      gain.gain.setValueAtTime(vol, now);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + dur);
-    } catch (_) {}
-  }
-
-  function traceOval(ctx, cx, cy, rx, ry) {
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - ry);
-    ctx.bezierCurveTo(cx + rx * 0.72, cy - ry, cx + rx * 1.04, cy - ry * 0.14, cx + rx, cy + ry * 0.34);
-    ctx.bezierCurveTo(cx + rx * 0.96, cy + ry * 0.86, cx + rx * 0.52, cy + ry, cx, cy + ry);
-    ctx.bezierCurveTo(cx - rx * 0.52, cy + ry, cx - rx * 0.96, cy + ry * 0.86, cx - rx, cy + ry * 0.34);
-    ctx.bezierCurveTo(cx - rx * 1.04, cy - ry * 0.14, cx - rx * 0.72, cy - ry, cx, cy - ry);
-    ctx.closePath();
-  }
-
-  const spriteCache = new Map();
-  function getEggSprite(id, dpr) {
-    const skin = SKINS[id] || SKINS[0];
-    const key = `${skin.id}_${dpr.toFixed(2)}`;
-    if (spriteCache.has(key)) return spriteCache.get(key);
-
-    const rx = 20;
-    const ry = 27;
-    const pad = 24;
-    const w = (rx + pad) * 2;
-    const h = (ry + pad) * 2;
-
-    const c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(w * dpr));
-    c.height = Math.max(1, Math.round(h * dpr));
-    const g = c.getContext('2d');
-    g.scale(dpr, dpr);
-
-    const cx = w / 2;
-    const cy = h / 2;
-
-    g.save();
-    traceOval(g, cx, cy, rx, ry);
-    const grad = g.createRadialGradient(cx - rx * 0.32, cy - ry * 0.32, 2, cx, cy + ry * 0.1, ry * 1.2);
-    grad.addColorStop(0, skin.top);
-    grad.addColorStop(0.55, skin.mid);
-    grad.addColorStop(1, skin.bot);
-    g.fillStyle = grad;
-    g.fill();
-    g.clip();
-
-    if (skin.spots) {
-      g.fillStyle = 'rgba(120, 63, 18, 0.22)';
-      g.beginPath();
-      g.arc(cx - 6, cy - 4, 2.2, 0, Math.PI * 2);
-      g.arc(cx + 7, cy + 5, 1.8, 0, Math.PI * 2);
-      g.arc(cx - 2, cy + 10, 2.5, 0, Math.PI * 2);
-      g.fill();
-    }
-
-    const hl = g.createRadialGradient(cx - 7, cy - 9, 1, cx - 7, cy - 9, 13);
-    hl.addColorStop(0, 'rgba(255,255,255,0.65)');
-    hl.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = hl;
-    g.beginPath();
-    g.ellipse(cx - 7, cy - 9, 6, 4.5, -0.5, 0, Math.PI * 2);
-    g.fill();
-    g.restore();
-
-    traceOval(g, cx, cy, rx, ry);
-    g.strokeStyle = 'rgba(15, 23, 42, 0.35)';
-    g.lineWidth = 1.5;
-    g.stroke();
-
-    const item = { canvas: c, w, h };
-    spriteCache.set(key, item);
-    return item;
-  }
-
-  function drawPreview(el, id) {
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = el.getBoundingClientRect();
-    const cw = Math.max(30, Math.round(rect.width || 38));
+        <div class="pill" id="
