@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Egg Jump Demo</title>
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #060911;
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: #0b1120;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  .top-hud {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .hud-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hud-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .chip {
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    backdrop-filter: blur(8px);
+    border-radius: 12px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #f8fafc;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .chip.btn {
+    pointer-events: auto;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .chip.btn:hover {
+    background: rgba(30, 41, 59, 0.92);
+    border-color: rgba(248, 250, 252, 0.4);
+  }
+  .icon-btn {
+    pointer-events: auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(15, 23, 42, 0.78);
+    color: #f8fafc;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .side-goal {
+    position: absolute;
+    right: 10px;
+    top: 22%;
+    z-index: 9;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .side-box {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 10px;
+    padding: 5px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #cbd5e1;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .rail {
+    width: 6px;
+    height: 190px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    position: relative;
+    overflow: hidden;
+    margin-right: 4px;
+  }
+  .rail-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0%;
+    background: linear-gradient(180deg, #38bdf8, #f59e0b);
+    border-radius: 999px;
+  }
+  .menu-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 76px 18px 24px;
+    background: rgba(6, 10, 20, 0.42);
+  }
+  .menu-backdrop.hidden {
+    display: none;
+  }
+  .menu-box {
+    width: 100%;
+    max-width: 390px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hero-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 2px;
+  }
+  .hero-header canvas {
+    width: 44px;
+    height: 54px;
+    flex: 0 0 auto;
+  }
+  .hero-title {
+    margin: 0;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    color: #ffffff;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+  }
+  .nick-bar {
+    display: flex;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 14px;
+    padding: 6px;
+  }
+  .nick-bar input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    color: #f8fafc;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 6px 10px;
+    outline: none;
+    touch-action: manipulation;
+  }
+  .ok-btn {
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    background: rgba(14, 116, 144, 0.45);
+    color: #e0f2fe;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .big-btn {
+    width: 100%;
+    border: none;
+    border-radius: 16px;
+    padding: 15px 18px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #ffffff;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transition: transform 0.08s ease, filter 0.15s ease;
+  }
+  .big-btn:active {
+    transform: scale(0.98);
+  }
+  .big-btn.green {
+    background: linear-gradient(180deg, #22c55e, #16a34a);
+  }
+  .big-btn.amber {
+    background: linear-gradient(180deg, #f59e0b, #d97706);
+  }
+  .big-btn.blue {
+    background: linear-gradient(180deg, #38bdf8, #0284c7);
+  }
+  .sheet {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: rgba(7, 11, 20, 0.9);
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 18px;
+  }
+  .sheet.hidden {
+    display: none;
+  }
+  .sheet-card {
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 18px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sheet-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sheet-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .lvl-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .skin-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .tile {
+    background: rgba(30, 41, 59, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px;
+    padding: 8px 6px;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .tile.active {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.16);
+  }
+  .tile canvas {
+    width: 34px;
+    height: 42px;
+  }
+  .small-btn {
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(30, 41, 59, 0.85);
+    color: #f8fafc;
+    border-radius: 10px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .end-card {
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 18px;
+    padding: 18px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="canvas"></canvas>
+
+  <div class="top-hud">
+    <div class="hud-stack">
+      <div class="hud-row">
+        <div class="chip" id="hud-top-line">0 м (0.00 км) • Ур.1</div>
+        <button class="chip btn" id="btn-menu-toggle">☰ Меню</button>
+      </div>
+      <div class="hud-row">
+        <div class="chip" id="hud-best">Рекорд: 11 м</div>
+        <div class="chip" id="hud-fps">60 FPS</div>
+      </div>
+      <div class="hud-row">
+        <div class="chip" id="hud-zone">🕯️ Осветлённая пещера</div>
+      </div>
+    </div>
+    <button class="icon-btn" id="btn-sound" title="Звук">🔊</button>
+  </div>
+
+  <div class="side-goal">
+    <div class="side-box" id="hud-remain">Осталось<br>3.00 км</div>
+    <div class="rail">
+      <div class="rail-fill" id="hud-rail-fill"></div>
+    </div>
+    <div class="side-box">Цель<br>3 км</div>
+  </div>
+
+  <div class="menu-backdrop" id="main-menu">
+    <div class="menu-box">
+      <div class="hero-header">
+        <canvas id="hero-egg"></canvas>
+        <h1 class="hero-title">Egg Jump</h1>
+      </div>
+
+      <div class="nick-bar">
+        <input type="text" id="nick-input" maxlength="16" placeholder="Никнейм">
+        <button class="ok-btn" id="btn-nick-ok">ОК</button>
+      </div>
+
+      <button class="big-btn green" id="btn-open-levels">Уровни (6)</button>
+      <button class="big-btn amber" id="btn-open-classic">Классическая игра (0)</button>
+      <button class="big-btn blue" id="btn-open-skins">Скины (12)</button>
+    </div>
+  </div>
+
+  <div class="sheet hidden" id="levels-sheet">
+    <div class="sheet-card">
+      <div class="sheet-top">
+        <h2 class="sheet-title">Уровни (6)</h2>
+        <button class="small-btn" data-close="levels-sheet">Закрыть</button>
+      </div>
+      <div class="lvl-grid" id="lvl-list"></div>
+    </div>
+  </div>
+
+  <div class="sheet hidden" id="skins-sheet">
+    <div class="sheet-card">
+      <div class="sheet-top">
+        <h2 class="sheet-title">Скины яйца (12)</h2>
+        <button class="small-btn" data-close="skins-sheet">Закрыть</button>
+      </div>
+      <div class="skin-grid" id="skin-list"></div>
+    </div>
+  </div>
+
+  <div class="sheet hidden" id="end-sheet">
+    <div class="end-card">
+      <h2 class="sheet-title" id="end-heading" style="margin-bottom: 6px;">Попытка завершена</h2>
+      <p id="end-details" style="margin: 0 0 14px; font-size: 13px; color: #cbd5e1;"></p>
+      <div style="display: flex; gap: 8px; justify-content: center;">
+        <button class="small-btn" id="btn-again" style="background: #f59e0b; color: #090d16; border: none;">Снова</button>
+        <button class="small-btn" id="btn-to-menu">В меню</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const KEYS = {
+    nick: 'egg_demo_nick_v1',
+    best: 'egg_classic_best',
+    skin: 'egg_demo_skin_v1',
+    sound: 'egg_demo_sound_v1'
+  };
+
+  const SKINS = [
+    { id: 0, name: 'Классика', top: '#fff7ed', mid: '#e8b982', bot: '#b9773a', spots: true },
+    { id: 1, name: 'Небо', top: '#e0f2fe', mid: '#38bdf8', bot: '#0369a1', spots: false },
+    { id: 2, name: 'Закат', top: '#ffedd5', mid: '#fb923c', bot: '#c2410c', spots: true },
+    { id: 3, name: 'Изумруд', top: '#dcfce7', mid: '#22c55e', bot: '#15803d', spots: false },
+    { id: 4, name: 'Неон', top: '#fae8ff', mid: '#d946ef', bot: '#7e22ce', spots: true },
+    { id: 5, name: 'Золото', top: '#fef9c3', mid: '#eab308', bot: '#a16207', spots: false },
+    { id: 6, name: 'Ягода', top: '#ffe4e6', mid: '#f43f5e', bot: '#9f1239', spots: true },
+    { id: 7, name: 'Космос', top: '#c7d2fe', mid: '#4f46e5', bot: '#1e1b4b', spots: false },
+    { id: 8, name: 'Мята', top: '#ccfbf1', mid: '#14b8a6', bot: '#0f766e', spots: true },
+    { id: 9, name: 'Лава', top: '#fee2e2', mid: '#ef4444', bot: '#7f1d1d', spots: true },
+    { id: 10, name: 'Карамель', top: '#fef3c7', mid: '#d97706', bot: '#78350f', spots: false },
+    { id: 11, name: 'Лёд', top: '#f0f9ff', mid: '#7dd3fc', bot: '#0369a1', spots: false }
+  ];
+
+  const LEVELS = [
+    { id: 1, name: 'Пещера', goalM: 120, grav: 1180 },
+    { id: 2, name: 'Холмы', goalM: 250, grav: 1230 },
+    { id: 3, name: 'Облака', goalM: 450, grav: 1280 },
+    { id: 4, name: 'Стратосфера', goalM: 700, grav: 1320 },
+    { id: 5, name: 'Орбита', goalM: 1200, grav: 1360 },
+    { id: 6, name: 'Галактика', goalM: 3000, grav: 1400 }
+  ];
+
+  let nick = (localStorage.getItem(KEYS.nick) || 'Саня').trim() || 'Саня';
+  let bestM = Number(localStorage.getItem(KEYS.best) || '11') || 11;
+  let skinId = Number(localStorage.getItem(KEYS.skin) || '0') || 0;
+  let soundOn = localStorage.getItem(KEYS.sound) !== 'false';
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null;
+
+  function beep(f1, f2, dur = 0.11, type = 'triangle', vol = 0.08) {
+    if (!soundOn || !AudioCtx) return;
+    try {
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f1, t);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(45, f2), t + dur);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + dur);
+    } catch (_) {}
+  }
+
+  function ovalPath(ctx, cx, cy, rx, ry) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - ry);
+    ctx.bezierCurveTo(cx + rx * 0.72, cy - ry, cx + rx * 1.04, cy - ry * 0.14, cx + rx, cy + ry * 0.34);
+    ctx.bezierCurveTo(cx + rx * 0.96, cy + ry * 0.86, cx + rx * 0.52, cy + ry, cx, cy + ry);
+    ctx.bezierCurveTo(cx - rx * 0.52, cy + ry, cx - rx * 0.96, cy + ry * 0.86, cx - rx, cy + ry * 0.34);
+    ctx.bezierCurveTo(cx - rx * 1.04, cy - ry * 0.14, cx - rx * 0.72, cy - ry, cx, cy - ry);
+    ctx.closePath();
+  }
+
+  const cache = new Map();
+  function getEggSprite(id, dpr) {
+    const sk = SKINS[id] || SKINS[0];
+    const key = `${sk.id}_${dpr.toFixed(2)}`;
+    if (cache.has(key)) return cache.get(key);
+
+    const rx = 20;
+    const ry = 27;
+    const pad = 24;
+    const w = (rx + pad) * 2;
+    const h = (ry + pad) * 2;
+
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * dpr));
+    c.height = Math.max(1, Math.round(h * dpr));
+    const g = c.getContext('2d');
+    g.scale(dpr, dpr);
+
+    const cx = w / 2;
+    const cy = h / 2;
+
+    g.save();
+    ovalPath(g, cx, cy, rx, ry);
+    const grad = g.createRadialGradient(cx - rx * 0.32, cy - ry * 0.32, 2, cx, cy + ry * 0.1, ry * 1.2);
+    grad.addColorStop(0, sk.top);
+    grad.addColorStop(0.55, sk.mid);
+    grad.addColorStop(1, sk.bot);
+    g.fillStyle = grad;
+    g.fill();
+    g.clip();
+
+    if (sk.spots) {
+      g.fillStyle = 'rgba(120, 63, 18, 0.22)';
+      g.beginPath();
+      g.arc(cx - 6, cy - 4, 2.2, 0, Math.PI * 2);
+      g.arc(cx + 7, cy + 5, 1.8, 0, Math.PI * 2);
+      g.arc(cx - 2, cy + 10, 2.5, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    const hl = g.createRadialGradient(cx - 7, cy - 9, 1, cx - 7, cy - 9, 13);
+    hl.addColorStop(0, 'rgba(255,255,255,0.65)');
+    hl.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = hl;
+    g.beginPath();
+    g.ellipse(cx - 7, cy - 9, 6, 4.5, -0.5, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+
+    ovalPath(g, cx, cy, rx, ry);
+    g.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+    g.lineWidth = 1.5;
+    g.stroke();
+
+    const sprite = { canvas: c, w, h };
+    cache.set(key, sprite);
+    return sprite;
+  }
+
+  function paintEggPreview(el, id) {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2.5);
+    const rect = el.getBoundingClientRect();
+    const cw = Math.max(30, Math.round(rect.width || 38));
+    const ch = Math.max(36, Math.round(rect.height || 46));
+    el.width = Math.round(cw * ratio);
+    el.height = Math.round(ch * ratio);
+    const g = el.getContext('2d');
+    g.scale(ratio, ratio);
+    const sp = getEggSprite(id, ratio);
+    const size = Math.min(cw, ch) * 1.15;
+    g.drawImage(sp.canvas, (cw - size) / 2, (ch - size) / 2, size, size);
+  }
+
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const app = document.getElementById('app');
+
+  let viewW = 390;
+  let viewH = 740;
+  let dpr = 1;
+
+  function resize() {
+    const r = app.getBoundingClientRect();
+    viewW = Math.max(280, Math.floor(r.width));
+    viewH = Math.max(460, Math.floor(r.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.width = Math.round(viewW * dpr);
+    canvas.height = Math.round(viewH * dpr);
+    ctx.setTransform(dpr, 0,
